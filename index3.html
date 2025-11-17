@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>3 Meses</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #020204;
+    font-family: Arial, sans-serif;
+    color: white;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ------------------------------
+     PARTICULAS FONDO
+  ------------------------------ */
+  #particles {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: black;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    background: white;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    opacity: 0.7;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    from { transform: translateY(120vh); }
+    to   { transform: translateY(-20vh); }
+  }
+
+  /* ------------------------------
+     PANTALLA DE INICIO
+  ------------------------------ */
+  #start-screen {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at top, #1e1e30, #000);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+  }
+  #start-screen h1 { font-size: 2rem; margin-bottom: 15px; }
+  .btn {
+    padding: 14px 28px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 40px;
+    cursor: pointer;
+    margin-top: 20px;
+    background: #ff4b92;
+    color: white;
+    font-weight: bold;
+    transition: 0.2s;
+  }
+  .btn:hover { transform: scale(1.05); }
+
+  /* ------------------------------
+     LAYOUT PRINCIPAL
+  ------------------------------ */
+  .layout {
+    display: flex;
+    height: 100vh;
+    gap: 12px;
+    padding: 12px;
+    position: relative;
+  }
+  .side {
+    flex: 0 0 17vw;
+    max-width: 220px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    overflow: hidden;
+  }
+
+  .center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  /* ------------------------------
+     IMAGEN CENTRAL
+  ------------------------------ */
+  .scene-box {
+    width: 70vw;
+    max-width: 900px;
+    aspect-ratio: 16 / 9;
+    border-radius: 14px;
+    background: black;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(0,0,0,0.7);
+  }
+
+  #main-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(1.04);
+    transition: opacity 1.2s ease, transform 6s ease;
+  }
+  #main-image.visible {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* ------------------------------
+     SUBTÍTULOS
+  ------------------------------ */
+  #subtitle-box {
+    width: 100%;
+    max-width: 900px;
+    min-height: 60px;
+    padding: 12px;
+    text-align: center;
+    background: rgba(0,0,0,0.5);
+    border-radius: 10px;
+  }
+
+  #subtitle-text {
+    white-space: normal;
+    line-height: 1.4;
+  }
+
+  #subtitle-text span {
+    opacity: 0;
+    display: inline-block;
+    animation: fadeWord 0.5s forwards;
+    margin-right: 6px;
+    transform: translateY(8px);
+  }
+  @keyframes fadeWord {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ------------------------------
+     ESTAMPAS (con brillo)
+  ------------------------------ */
+  .stamp {
+    width: 100%;
+    max-width: 180px;
+    aspect-ratio: 3/4;
+    background: white;
+    padding: 6px;
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+    animation: popIn 0.5s ease;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.7);
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.9) translateY(-15px); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+
+  .stamp img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Brillo animado */
+  .stamp::after {
+    content: "";
+    position: absolute;
+    top: -120%;
+    left: -120%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(130deg, transparent 45%, rgba(255,255,255,0.6), transparent 60%);
+    animation: shine 3s infinite ease-in-out;
+  }
+
+  @keyframes shine {
+    0% { transform: translate(-200%, -200%) rotate(25deg); }
+    60% { transform: translate(120%, 120%) rotate(25deg); }
+    100% { transform: translate(120%, 120%) rotate(25deg); }
+  }
+
+  /* ----------------------------------------
+       COLLAGE FINAL COMO FONDO DEL FINAL
+  ---------------------------------------- */
+  #final-screen {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #final-screen.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+#collage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  z-index: 1;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-auto-rows: 140px;
+  gap: 6px;
+  opacity: 1;              /* ahora sí se ve completamente */
+  filter: none;            /* sin blur */
+  transform: none;
+  padding: 12px;
+}
+
+#collage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+  transition: transform 0.4s ease;
+  transform: rotate(var(--angle));
+}
+#collage img:hover {
+  transform: scale(1.05) rotate(var(--angle));
+}
+
+/* ----------------------------------------
+   CARTA FINAL (estilo elegante)
+---------------------------------------- */
+.final-card {
+  position: relative;
+  z-index: 3;
+  width: 90%;
+  max-width: 750px;
+  background: #faf7f2;
+  border-radius: 16px;
+  padding: 32px 26px;
+  box-shadow: 0 0 50px rgba(0,0,0,0.65);
+  display: grid;
+  grid-template-columns: 2fr 1.2fr;
+  gap: 24px;
+  border: 2px solid rgba(255, 200, 220, 0.7);
+
+  /* textura delicada */
+  background-image: 
+      radial-gradient(rgba(255,255,255,0.4) 0%, transparent 70%),
+      repeating-linear-gradient(45deg, rgba(255,240,245,0.12), rgba(255,240,245,0.12) 6px, rgba(255,255,255,0.06) 6px, rgba(255,255,255,0.06) 12px);
+}
+
+/* cuando la pantalla es pequeña */
+@media (max-width: 750px) {
+  .final-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* título */
+.final-card h2 {
+  font-family: "Georgia", "Times New Roman", serif;
+  font-size: 1.9rem;
+  color: #c23774;
+  text-align: left;
+  margin-bottom: 12px;
+  letter-spacing: 0.5px;
+}
+
+/* texto */
+.final-card p {
+  font-size: 1.05rem;
+  color: #4a3a3a;
+  line-height: 1;
+  white-space: pre-line;
+  font-weight: 400;
+}
+
+/* imagen final */
+.final-card img {
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  object-fit: cover;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.45);
+}
+
+/* botón */
+.final-card .btn {
+  margin-top: 20px;
+  background: #ff4b92;
+  color: white;
+  padding: 12px 26px;
+  border-radius: 50px;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.final-card .btn:hover {
+  transform: scale(1.05);
+}
+</style>
+</head>
+
+<body>
+
+<!-- partículas -->
+<div id="particles"></div>
+
+<!-- inicio -->
+<div id="start-screen">
+  <h1>Nuestra Pequeña Película</h1>
+  <button class="btn" id="start-btn">INICIAR</button>
+</div>
+
+<audio id="bg-music" src="music.mp3" preload="auto" loop></audio>
+
+<div class="layout">
+  <div class="side" id="left-side"></div>
+
+  <div class="center">
+    <div class="scene-box">
+      <img id="main-image" />
+    </div>
+
+    <div id="subtitle-box">
+      <div id="subtitle-text"></div>
+    </div>
+  </div>
+
+  <div class="side" id="right-side"></div>
+</div>
+
+<!-- FINAL: COLLAGE + CARTA -->
+<div id="final-screen">
+  
+  <div id="collage"></div>
+
+<div class="final-card">
+
+  <div>
+    <h2>Meine Liebe 💌</h2>
+
+    <p id="final-letter"></p>
+
+    <button class="btn" id="replay-btn">Volver a ver</button>
+  </div>
+
+  <img id="final-image" />
+
+</div>
+</div>
+<script>
+/* -------------------------------------------------
+   CONFIGURACIÓN
+-------------------------------------------------- */
+
+const IMAGE_COUNT = 27;
+
+const MAX_LEFT = 2;   // máximo 2 estampas izquierda
+const MAX_RIGHT = 2;  // máximo 2 estampas derecha
+
+const subtitles = [
+  "Desde que te conocí y a tu amor, todo empezó a sentirse diferente, mucho mejor.",
+  "Como si el universo entero y la vida quisieran vernos juntos.",
+  "Contigo, lo sencillo siempre se convierte en magia, cada detalle es especial.",
+  "Eres mi instante favorito, aquel que hace que deje de doler.",
+  "Siento tu cariño y tu calor, un abrazo con sentimiento a hogar.",
+  "En un mundo digital tan basto, adoro haberte encontrado a ti.",
+  "Hay luces que cambian vidas, y tú eres la mía.",
+  "Me haces sentir querido, cómodo y visto.",
+  "Pienso en ti en cada instante, me tiembla el alma cuando no estás.",
+  "Saber que tu atención es mía, me calienta el corazón.",
+  "No hay cosa que ame más que tu sonrisa, o la forma en que dices mi nombre.",
+  "Te necesito a diario y nunca me es suficiente.",
+  "Contigo encontré lo que necesitaba sin buscarlo.",
+  "Amo como encajamos, aunque a veces las piezas rocen un poco, pero siempre combinamos.",
+  "Michelle, tú haces que mi vida tenga más luz, que cada día sea memorable.",
+  "Tres meses… y apenas es el inicio de algo increíble."
+];
+
+const finalLetter = 
+`Gracias por estos meses tan llenos de amor y momentos mágicos.
+Gracias por tu risa, tu voz, tus ocurrencias, tu forma de mirar, tu locura que enamora 
+y por tus detalles que se sienten como hogar aunque no te des cuenta de todos.
+
+Mi amor... Mi latido... Mi vida...
+Me encanta lo que somos
+y lo que estamos empezando a construir.
+Qué bonito es quererte así, sin prisa y sin miedo.
+
+Feliz 3 meses, amor de mi vida, eterna compañera, hermosa Michelle.
+
+Siempre tuyo, 
+    Jorge`;
+
+const FINAL_IMAGE = "28.png";
+
+const IMAGE_DURATION = 4000;     // tiempo por imagen
+const SUBTITLE_INTERVAL = (27 * IMAGE_DURATION) / 16;  // cada cuánto aparece un subtítulo
+
+/* -------------------------------------------------
+   PARTÍCULAS DEL FONDO
+-------------------------------------------------- */
+function createParticles() {
+  const container = document.getElementById("particles");
+
+  for (let i = 0; i < 80; i++) {
+    const p = document.createElement("div");
+    p.className = "particle";
+    p.style.left = Math.random() * 100 + "vw";
+    p.style.top = Math.random() * 100 + "vh";
+    p.style.opacity = Math.random() * 0.7 + 0.3;
+    p.style.width = p.style.height = (2 + Math.random() * 3) + "px";
+    p.style.animationDuration = (8 + Math.random() * 14) + "s";
+    container.appendChild(p);
+  }
+}
+createParticles();
+
+/* -------------------------------------------------
+   GENERAR LISTA ALEATORIA DE IMÁGENES
+-------------------------------------------------- */
+function makeImageList() {
+  const arr = [];
+  for (let i = 1; i <= IMAGE_COUNT; i++) arr.push(i + ".jpeg");
+  return arr.sort(() => Math.random() - 0.5);
+}
+
+/* -------------------------------------------------
+   MOSTRAR IMAGEN CENTRAL
+-------------------------------------------------- */
+function showImage(src) {
+  const img = document.getElementById("main-image");
+  img.classList.remove("visible");
+  img.src = src;
+
+  // pequeña pausa para permitir transición
+  setTimeout(() => img.classList.add("visible"), 50);
+}
+
+/* -------------------------------------------------
+   SUBTÍTULOS (con espacios corregidos)
+-------------------------------------------------- */
+function showSubtitle(text) {
+  const box = document.getElementById("subtitle-text");
+  box.innerHTML = "";
+
+  const words = text.split(" ");
+
+  words.forEach((w, i) => {
+    const span = document.createElement("span");
+    span.textContent = w;
+    span.style.animationDelay = (i * 0.12) + "s";
+    box.appendChild(span);
+  });
+}
+
+/* -------------------------------------------------
+   ESTAMPAS LATERALES (con brillo)
+-------------------------------------------------- */
+function addStamp(src) {
+  const left = document.getElementById("left-side");
+  const right = document.getElementById("right-side");
+
+  // lado aleatorio
+  const side = Math.random() < 0.5 ? left : right;
+
+  const div = document.createElement("div");
+  div.className = "stamp";
+
+  const img = document.createElement("img");
+  img.src = src;
+  div.appendChild(img);
+
+  side.appendChild(div);
+
+  // limitar a 2 por lado
+  if (side === left && left.children.length > MAX_LEFT)
+    left.removeChild(left.firstElementChild);
+
+  if (side === right && right.children.length > MAX_RIGHT)
+    right.removeChild(right.firstElementChild);
+}
+
+/* -------------------------------------------------
+   COLLAGE FINAL VISUAL COMPLETO (sin blur)
+-------------------------------------------------- */
+function buildCollage() {
+  const collage = document.getElementById("collage");
+  collage.innerHTML = "";
+
+  // lista de imágenes
+  let allImages = [];
+  for (let i = 1; i <= IMAGE_COUNT; i++) {
+    allImages.push(i + ".jpeg");
+  }
+
+  // desordenarlas
+  allImages = allImages.sort(() => Math.random() - 0.5);
+
+  // añadirlas con ligera rotación visible
+  allImages.forEach(src => {
+    const img = document.createElement("img");
+    img.src = src;
+
+    // rotación suave entre -7° y 7°
+    const angle = (Math.random() * 14 - 7).toFixed(1) + "deg";
+    img.style.setProperty("--angle", angle);
+
+    collage.appendChild(img);
+  });
+}
+
+/* -------------------------------------------------
+   MOSTRAR CARTA FINAL
+-------------------------------------------------- */
+function showFinalCard() {
+  buildCollage(); // generar el collage antes de mostrar
+
+  document.getElementById("final-letter").textContent = finalLetter;
+  document.getElementById("final-image").src = FINAL_IMAGE;
+
+  const final = document.getElementById("final-screen");
+  final.classList.add("show");
+}
+
+document.getElementById("replay-btn").onclick = () => {
+  document.getElementById("final-screen").classList.remove("show");
+  startSequence();
+};
+
+/* -------------------------------------------------
+   SECUENCIA PRINCIPAL
+-------------------------------------------------- */
+function startSequence() {
+  const left = document.getElementById("left-side");
+  const right = document.getElementById("right-side");
+
+  // limpiar estampas
+  left.innerHTML = "";
+  right.innerHTML = "";
+
+  // limpiar subtítulo e imagen
+  document.getElementById("subtitle-text").innerHTML = "";
+  document.getElementById("main-image").classList.remove("visible");
+
+  // preparar las imágenes mezcladas
+  const images = makeImageList();
+  let imgIndex = 0;
+  let subtitleIndex = 0;
+
+  // mostrar subtítulos de manera independiente
+  const subtitleTimer = setInterval(() => {
+    showSubtitle(subtitles[subtitleIndex % subtitles.length]);
+    subtitleIndex++;
+  }, SUBTITLE_INTERVAL);
+
+  // función recursiva para mostrar cada imagen
+  function nextImage() {
+    if (imgIndex >= images.length) {
+      clearInterval(subtitleTimer);
+      setTimeout(showFinalCard, 1000);
+      return;
+    }
+
+    const src = images[imgIndex];
+    showImage(src);
+    addStamp(src);
+
+    imgIndex++;
+    setTimeout(nextImage, IMAGE_DURATION);
+  }
+
+  nextImage();
+}
+
+/* -------------------------------------------------
+   INICIAR POR BOTÓN
+-------------------------------------------------- */
+document.getElementById("start-btn").onclick = () => {
+  document.getElementById("start-screen").style.display = "none";
+
+  const music = document.getElementById("bg-music");
+  music.volume = 0.1;   // volumen entre 0.0 y 1.0
+  music.play().catch(()=>{});
+
+  startSequence();
+};
+</script>
